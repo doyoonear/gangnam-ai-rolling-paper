@@ -1,0 +1,117 @@
+@font-face {
+	font-family: "NostalgicMyoeunHeullim";
+	src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-1@1.0/Griun_MyoeunHeullim-Rg.woff2")
+		format("woff2");
+	font-display: swap;
+	font-style: normal;
+	font-weight: 400;
+	unicode-range:
+		U+1100-11FF, U+302E-302F, U+3131-318E, U+3200-32FF, U+3260-327F, U+AC00-D7AF;
+}
+
+@layer reset, base;
+
+@layer reset {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 6rem;
+	}
+
+	body,
+	h1,
+	h2,
+	p,
+	figure {
+		margin: 0;
+	}
+
+	button,
+	input,
+	textarea {
+		font: inherit;
+	}
+
+	button {
+		border: 0;
+	}
+
+	img,
+	svg {
+		display: block;
+		max-width: 100%;
+	}
+}
+
+@layer base {
+	:root {
+		color: #1c1c19;
+		background: #eeece5;
+		--font-display: "NostalgicMyoeunHeullim", "Rokkitt", serif;
+		font-family: var(--font-display);
+		font-synthesis: none;
+		text-rendering: optimizeLegibility;
+		--ink: #1c1c19;
+		--muted-ink: #68675f;
+		--canvas: #eeece5;
+		--paper: #fdfcf8;
+		--paper-warm: #f7f3e9;
+		--red: #ce3e35;
+		--red-dark: #a72f29;
+		--green: #315f50;
+		--yellow: #e8b641;
+		--line: rgba(28, 28, 25, 0.15);
+		--shadow-paper: 0 18px 50px rgba(42, 38, 29, 0.1), 0 2px 8px rgba(42, 38, 29, 0.06);
+		--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+		--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	}
+
+	body {
+		min-width: 320px;
+		min-height: 100vh;
+		overflow-x: hidden;
+		background:
+			radial-gradient(circle at 15% 7%, rgba(255, 255, 255, 0.82), transparent 26rem),
+			radial-gradient(circle at 88% 28%, rgba(215, 203, 179, 0.34), transparent 31rem),
+			var(--canvas);
+	}
+
+	body::before {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background-image:
+			repeating-linear-gradient(0deg, rgba(47, 43, 34, 0.016) 0 1px, transparent 1px 4px),
+			repeating-linear-gradient(90deg, rgba(47, 43, 34, 0.01) 0 1px, transparent 1px 5px);
+		content: "";
+		pointer-events: none;
+	}
+
+	button,
+	a {
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	button:not(:disabled),
+	a {
+		cursor: pointer;
+	}
+
+	button:focus-visible,
+	a:focus-visible,
+	input:focus-visible,
+	textarea:focus-visible {
+		outline: 3px solid rgba(49, 95, 80, 0.38);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		color: #fff;
+		background: var(--green);
+	}
+}
