@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	buildImagePrompt,
+	chooseImageConcept,
 	findKnownImageConcept,
 	getFallbackVisualSubject,
 	normalizeVisualSubject,
+	parseImageConcept,
 } from "../src/worker/ai-stamp";
 import {
 	NoteValidationError,
@@ -64,12 +66,41 @@ describe("image generation prompt", () => {
 });
 
 describe("keyword fallbacks", () => {
-	it("prioritizes concrete concepts found in the full message", () => {
+	it("uses known concepts only when mapping a fallback subject", () => {
 		expect(findKnownImageConcept("짬뽕 먹어야지")).toMatchObject({
 			keyword: "짬뽕",
 		});
 		expect(findKnownImageConcept("졸리다 고생하셨어요")).toMatchObject({
 			keyword: "졸리",
+		});
+	});
+
+	it("asks AI to select a distinctive subject even when a common keyword exists", async () => {
+		const run = vi.fn().mockResolvedValue({
+			response: JSON.stringify({
+				keyword: "노란 오리발",
+				visualSubject: "a pair of bright yellow swim fins",
+			}),
+		});
+		const ai = { run } as unknown as Ai;
+
+		await expect(
+			chooseImageConcept(ai, "감사합니다. 제주도에서 빌려준 노란 오리발이 기억나요."),
+		).resolves.toEqual({
+			keyword: "노란 오리발",
+			visualSubject: "a pair of bright yellow swim fins",
+		});
+		expect(run).toHaveBeenCalledOnce();
+	});
+
+	it("keeps a model-selected subject instead of replacing it with a fallback", () => {
+		expect(
+			parseImageConcept(
+				'{"keyword":"감사","visualSubject":"a little red enamel camping mug"}',
+			),
+		).toEqual({
+			keyword: "감사",
+			visualSubject: "a little red enamel camping mug",
 		});
 	});
 
@@ -95,8 +126,8 @@ describe("keyword fallbacks", () => {
 		expect(normalizeAiKeyword('키워드: "따뜻한 성장"')).toBe("성장");
 	});
 
-	it("finds a known positive concept", () => {
-		expect(extractFallbackKeyword("함께 도전할 용기를 주셔서 감사해요")).toBe("감사");
+	it("uses the most distinctive available keyword during local fallback", () => {
+		expect(extractFallbackKeyword("함께 도전할 용기를 주셔서 감사해요")).toBe("도전할");
 	});
 
 	it("creates a safe SVG data payload", () => {
