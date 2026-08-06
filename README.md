@@ -67,7 +67,7 @@ D1_DATABASE_ID=<YOUR_D1_DATABASE_ID>
 EOF
 ```
 
-`.env`와 여기에서 생성되는 `wrangler.generated.jsonc`는 Git에서 제외됩니다. 저장소의 `wrangler.jsonc`에는 실제 ID 대신 `__D1_DATABASE_ID__` 자리표시자만 들어 있습니다.
+`.env`와 여기에서 생성되는 `wrangler.generated.jsonc`는 Git에서 제외됩니다. 저장소의 `wrangler.jsonc`에는 실제 ID 대신 `__D1_DATABASE_ID__` 자리표시자만 들어 있습니다. `database_id`는 인증 토큰은 아니지만 계정별 리소스 식별자이므로 로컬 설정으로 분리합니다.
 
 개발·빌드·타입 생성·마이그레이션 명령은 먼저 `scripts/generate-wrangler-config.mjs`를 실행해 자리표시자를 `.env` 값으로 바꾼 `wrangler.generated.jsonc`를 만듭니다. 생성 결과는 직접 수정하지 않습니다.
 
