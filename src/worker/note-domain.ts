@@ -169,6 +169,8 @@ function replaceControlCharacters(
 function getFallbackEmoji(keyword: string): string {
 	if (/(짬뽕|라면|먹)/u.test(keyword)) return "🍜";
 	if (keyword.includes("커피")) return "☕";
+	if (/(반짝|빛나|빛)/u.test(keyword)) return "✨";
+	if (/(하루|아침)/u.test(keyword)) return "🌞";
 	if (/(최고|응원)/u.test(keyword)) return keyword.includes("응원") ? "📣" : "👍";
 	if (/(졸립|졸리|졸음|피곤)/u.test(keyword)) return "😴";
 	if (/(수료|졸업)/u.test(keyword)) return "🎓";
@@ -180,12 +182,7 @@ function getFallbackEmoji(keyword: string): string {
 	if (keyword.includes("열정")) return "🔥";
 	if (keyword.includes("미래")) return "🔭";
 
-	const genericEmoji = ["💌", "✈️", "🏅", "💬"] as const;
-	const index = Array.from(keyword).reduce(
-		(total, character) => total + (character.codePointAt(0) ?? 0),
-		0,
-	);
-	return genericEmoji[index % genericEmoji.length] ?? genericEmoji[0];
+	return "💌";
 }
 
 function escapeXml(value: string): string {

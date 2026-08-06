@@ -78,6 +78,7 @@ export async function createAiStamp(
 ): Promise<GeneratedStamp> {
 	const concept = await chooseImageConcept(ai, message);
 
+	let image: string;
 	try {
 		const result = (await withTimeout(
 			ai.run(IMAGE_MODEL, {
@@ -94,20 +95,35 @@ export async function createAiStamp(
 		) {
 			throw new Error("Workers AI returned an invalid image payload.");
 		}
+		image = result.image;
+	} catch (error) {
+		return createFallbackStampAfterFailure(concept, "image generation", error);
+	}
 
-		const transparentImage = await removeBackground(images, result.image);
-
+	try {
+		const transparentImage = await removeBackground(images, image);
 		return {
 			keyword: concept.keyword,
 			...transparentImage,
 		};
 	} catch (error) {
-		console.warn("Falling back to a generated SVG stamp", error);
-		return {
-			keyword: concept.keyword,
-			...createFallbackStamp(concept.keyword),
-		};
+		return createFallbackStampAfterFailure(concept, "background removal", error);
 	}
+}
+
+function createFallbackStampAfterFailure(
+	concept: ImageConcept,
+	stage: "image generation" | "background removal",
+	error: unknown,
+): GeneratedStamp {
+	console.warn(`Stamp ${stage} failed; using emoji fallback`, {
+		keyword: concept.keyword,
+		error: error instanceof Error ? error.message : String(error),
+	});
+	return {
+		keyword: concept.keyword,
+		...createFallbackStamp(concept.keyword),
+	};
 }
 
 async function removeBackground(
