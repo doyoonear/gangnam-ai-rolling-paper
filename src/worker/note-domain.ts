@@ -105,9 +105,6 @@ export function normalizeAiKeyword(raw: string | undefined): string | null {
 }
 
 export function extractFallbackKeyword(message: string): string {
-	const matchedConcept = fallbackConcepts.find((concept) => message.includes(concept));
-	if (matchedConcept) return matchedConcept;
-
 	const candidates = message
 		.match(/[\p{L}\p{N}]{2,}/gu)
 		?.map((word) => word.replace(/(드립니다|습니다|했어요|해요|세요|이에요|예요)$/u, ""))
