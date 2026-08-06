@@ -18,6 +18,7 @@
 	},
 	"images": {
 		"binding": "IMAGES",
+		"remote": true,
 	},
 	"d1_databases": [
 		{

@@ -109,4 +109,10 @@ describe("keyword fallbacks", () => {
 		expect(svg).not.toContain("<rect");
 		expect(svg).not.toContain("><성장><");
 	});
+
+	it("uses a meaningful emoji instead of a random badge for an unknown keyword", () => {
+		const stamp = createFallbackStamp("반짝반짝한");
+		const svg = Buffer.from(stamp.imageData, "base64").toString("utf8");
+		expect(svg).toContain("✨");
+	});
 });
