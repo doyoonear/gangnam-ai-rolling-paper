@@ -167,7 +167,9 @@ export function NoteComposer({ openedAt, onClose, onCreated }: NoteComposerProps
 							<textarea
 								id="message"
 								maxLength={MESSAGE_MAX_LENGTH}
-								placeholder="함께한 순간, 서로에게 전하고 싶은 감사와 응원의 말을 자유롭게 적어 주세요."
+								placeholder="강사님 시그니쳐
+강사님께 한마디
+앞으로의 각오"
 								rows={7}
 								value={message}
 								onChange={(event) => setMessage(event.target.value)}

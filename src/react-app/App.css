@@ -852,6 +852,7 @@ main {
 .form-field input::placeholder,
 .form-field textarea::placeholder {
 	color: #9a978d;
+	white-space: pre-line;
 }
 
 .form-field input:focus,
