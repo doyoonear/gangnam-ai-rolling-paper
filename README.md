@@ -31,7 +31,7 @@ R2가 활성화되지 않은 계정에서도 운영할 수 있도록 행사 규�
 - 계정에서 사용 가능한 Workers, Workers AI, D1, Cloudflare Images
 - Cloudflare 계정에 로그인할 수 있는 Wrangler CLI
 
-별도의 `.env`나 외부 API 키는 필요하지 않습니다. Workers AI와 Images는 Cloudflare 바인딩으로 호출합니다.
+외부 API 키는 필요하지 않습니다. Workers AI와 Images는 Cloudflare 바인딩으로 호출합니다. 다만 계정별 D1 리소스를 연결하기 위해 로컬 `.env`에 `D1_DATABASE_ID`를 설정해야 합니다.
 
 ## 저장소 복제와 의존성 설치
 
@@ -57,24 +57,31 @@ pnpm exec wrangler whoami
 pnpm exec wrangler d1 create gangnam-ai-rolling-paper-db
 ```
 
-명령 결과에 표시된 `database_id`를 `wrangler.jsonc`의 다음 위치에 입력합니다.
+### 3. 로컬 `.env` 생성
 
-```jsonc
-{
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "gangnam-ai-rolling-paper-db",
-			"database_id": "<YOUR_D1_DATABASE_ID>",
-			"migrations_dir": "migrations",
-		},
-	],
-}
+D1 생성 명령 결과에 표시된 `database_id`로 `.env`를 직접 만듭니다.
+
+```zsh
+cat > .env <<'EOF'
+D1_DATABASE_ID=<YOUR_D1_DATABASE_ID>
+EOF
 ```
 
-저장소에 들어 있는 `database_id`는 현재 운영 계정의 리소스이므로, 다른 계정에서 실행하거나 배포할 때는 반드시 자신의 D1 ID로 교체해야 합니다.
+`.env`와 여기에서 생성되는 `wrangler.generated.jsonc`는 Git에서 제외됩니다. 저장소의 `wrangler.jsonc`에는 실제 ID 대신 `__D1_DATABASE_ID__` 자리표시자만 들어 있습니다.
 
-### 3. Worker 이름 확인
+개발·빌드·타입 생성·마이그레이션 명령은 먼저 `scripts/generate-wrangler-config.mjs`를 실행해 자리표시자를 `.env` 값으로 바꾼 `wrangler.generated.jsonc`를 만듭니다. 생성 결과는 직접 수정하지 않습니다.
+
+설정 생성만 따로 확인하려면 다음 명령을 실행합니다.
+
+```zsh
+pnpm cf:config
+```
+
+CI에서는 `.env` 파일 대신 실행 환경의 `D1_DATABASE_ID` 환경변수를 설정해도 됩니다.
+
+설정 생성기는 `.dev.vars`가 없으면 비어 있는 보호 파일을 자동으로 만듭니다. 이는 Cloudflare Vite 플러그인이 구성 전용 `.env` 값을 Worker 런타임 변수로 노출하지 않게 하기 위한 것입니다. 나중에 로컬 Worker 런타임 비밀값이 필요하면 `.dev.vars.example`을 참고해 `.dev.vars`에 별도로 추가합니다. `D1_DATABASE_ID`는 항상 `.env`에만 둡니다.
+
+### 4. Worker 이름 확인
 
 `wrangler.jsonc`의 `name`은 배포 URL에 사용됩니다. 자신의 계정에서 이름이 충돌하면 고유한 이름으로 변경합니다.
 
@@ -92,7 +99,7 @@ pnpm exec wrangler d1 create gangnam-ai-rolling-paper-db
 
 ```zsh
 pnpm cf-typegen
-pnpm exec wrangler d1 migrations apply gangnam-ai-rolling-paper-db --local
+pnpm d1:migrate:local
 pnpm dev
 ```
 
@@ -123,7 +130,7 @@ pnpm check
 처음 배포하기 전 원격 D1 마이그레이션을 적용합니다.
 
 ```zsh
-pnpm exec wrangler d1 migrations apply gangnam-ai-rolling-paper-db --remote
+pnpm d1:migrate:remote
 pnpm check
 pnpm run deploy
 ```
@@ -134,8 +141,8 @@ pnpm run deploy
 
 | 파일             | 항목                            | 설명                                           |
 | ---------------- | ------------------------------- | ---------------------------------------------- |
+| `.env`           | `D1_DATABASE_ID`                | 자신의 D1 데이터베이스 ID                      |
 | `wrangler.jsonc` | `name`                          | Worker 이름과 기본 배포 URL                    |
-| `wrangler.jsonc` | `d1_databases[0].database_id`   | 자신의 D1 데이터베이스 ID                      |
 | `wrangler.jsonc` | `d1_databases[0].database_name` | D1 생성 시 다른 이름을 사용한 경우 변경        |
 | `README.md`      | 공개 주소                       | 자신의 배포 주소를 문서에 표시하려는 경우 변경 |
 
@@ -156,7 +163,9 @@ pnpm run deploy
 - 긴급 삭제는 Cloudflare D1 콘솔에서 `notes` 행을 삭제하거나 Wrangler로 실행할 수 있습니다.
 
 ```zsh
+pnpm cf:config
 pnpm exec wrangler d1 execute gangnam-ai-rolling-paper-db --remote \
+  --config wrangler.generated.jsonc \
   --command "DELETE FROM notes WHERE id = '<NOTE_ID>';"
 ```
 
@@ -164,7 +173,7 @@ pnpm exec wrangler d1 execute gangnam-ai-rolling-paper-db --remote \
 
 ### D1 바인딩 또는 데이터베이스를 찾지 못하는 경우
 
-`wrangler.jsonc`의 `database_id`가 현재 로그인한 Cloudflare 계정에서 만든 D1 ID인지 확인합니다.
+`.env`의 `D1_DATABASE_ID`가 현재 로그인한 Cloudflare 계정에서 만든 D1 ID인지 확인한 뒤 `pnpm cf:config`를 다시 실행합니다. `wrangler.generated.jsonc`를 직접 수정하지 않습니다.
 
 ### 로컬에서 이미지 생성이 실패하는 경우
 
